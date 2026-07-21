@@ -43,9 +43,8 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
 
   @override
   void dispose() {
+    _speechToText.stop();
     super.dispose();
-    _speechRecognitionCubit.close();
-    _speechTextCubit.close();
   }
 
   /// This has to happen only once per app
@@ -82,10 +81,11 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async{
-        context.read<TimerCubit>().stopTimer();
-        return true;
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          context.read<TimerCubit>().stopTimer();
+        }
       },
       child: Scaffold(
         backgroundColor: AppColors.lightGreen,
@@ -121,6 +121,9 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
           padding: EdgeInsets.zero,
           onPressed: () async {
             await _speechToText.stop();
+            if (!context.mounted) {
+              return;
+            }
 
             _speechRecognitionCubit.triggerSpeechRecognitionAs(
                 recognitionState: false);
@@ -163,7 +166,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
                   ],
                 ),
                 CircleAvatar(
-                  backgroundColor: Colors.black.withOpacity(0.2),
+                  backgroundColor: Colors.black.withValues(alpha: 0.2),
                   radius: 20.sp,
                   child: Icon(
                     Icons.arrow_forward_ios_rounded,
@@ -242,19 +245,19 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
             children: [
               Center(
                 child: BlocBuilder<SpeechTextCubit, String>(
-                        builder: (context, textState) {
-                      return Text(
-                        textState.isEmpty
-                            ? "Sorry didn't catch that.\nPlease try again!"
-                            : textState,
-                        style: TextStyle(
-                            color: Colors.grey.shade800,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w800,
-                            fontFamily: "robo"),
-                        textAlign: TextAlign.center,
-                      );
-                    }),
+                    builder: (context, textState) {
+                  return Text(
+                    textState.isEmpty
+                        ? "Sorry didn't catch that.\nPlease try again!"
+                        : textState,
+                    style: TextStyle(
+                        color: Colors.grey.shade800,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: "robo"),
+                    textAlign: TextAlign.center,
+                  );
+                }),
               )
             ],
           ),

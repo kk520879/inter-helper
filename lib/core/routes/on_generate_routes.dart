@@ -23,10 +23,8 @@ class GeneratedRoutes {
             builder: (context) => MultiBlocProvider(providers: [
                   BlocProvider(create: (context) => SpeechRecognitionCubit()),
                   BlocProvider(create: (context) => SpeechTextCubit()),
-                  
                 ], child: const FormalInterviewScreen()),
             settings: routeSettings);
-      
 
       case Routes.responseScreen:
         return MaterialPageRoute(

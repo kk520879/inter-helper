@@ -15,13 +15,14 @@ class TimerCubit extends Cubit<int> {
   /// Constructor that initializes the cubit and starts the timer.
   ///
   /// The initial state is set to `0` (indicating 0 seconds elapsed)
-  TimerCubit() : super(0) {}
+  TimerCubit() : super(0);
 
   /// Method to start the timer.
   ///
   /// The timer runs periodically every 1 second, incrementing the `_timeElapsed`
   /// value and emitting the updated time state.
   void startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       _timeElapsed++; // Increment elapsed time
       emit(_timeElapsed); // Emit the new elapsed time state
@@ -33,14 +34,12 @@ class TimerCubit extends Cubit<int> {
   /// This cancels the existing timer, resets the elapsed time to `0`, and starts
   /// a new timer from the beginning. The reset state is immediately emitted.
   void restartTimer() {
-    _timer?.cancel(); // Stop the previous timer
     _timeElapsed = 0; // Reset elapsed time to 0
     emit(_timeElapsed); // Emit the reset state
     startTimer(); // Start a new timer from 0
   }
 
-
-   /// Method to stop the timer and reset the elapsed time to 0.
+  /// Method to stop the timer and reset the elapsed time to 0.
   ///
   /// This method cancels the currently running timer, resets the `_timeElapsed`
   /// value to `0`, and emits the reset state. It can be used when you want to
@@ -50,10 +49,6 @@ class TimerCubit extends Cubit<int> {
     _timeElapsed = 0; // Reset the elapsed time to 0.
     emit(_timeElapsed); // Emit the new state with the reset time.
   }
-
-
-
-
 
   /// Overrides the `close` method to ensure the timer is cancelled
   /// when the cubit is closed.

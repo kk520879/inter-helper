@@ -8,12 +8,13 @@ import 'package:interview_aid/cubits/timer_cubit/timer_cubit.dart';
 import 'package:interview_aid/feed_screens/home_screen.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => TimerCubit()),
-        BlocProvider(create: (context) => FormalInterviewResponseCubit())
+        BlocProvider(create: (context) => FormalInterviewResponseCubit()),
       ],
       child: const MyApp(),
     ),
@@ -34,7 +35,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           onGenerateRoute: GeneratedRoutes.generateRoutes,
           debugShowCheckedModeBanner: false,
-          title: 'Flutter Demo',
+          title: 'InterviewAid',
           theme: ThemeData(
             useMaterial3: true,
           ),

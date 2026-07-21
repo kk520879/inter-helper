@@ -4,8 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:interview_aid/core/routes/named_routes.dart';
 import 'package:interview_aid/core/theme/colors.dart';
 
-
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -14,13 +12,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-     
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,30 +30,37 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            buildBottomBarElements(
-                title: "Mock Interview",
-                iconData: Icons.speaker_notes,
-                onPressed: () {}),
+            Expanded(
+              child: buildBottomBarElements(
+                  title: "Mock Interview",
+                  iconData: Icons.speaker_notes,
+                  onPressed: () {}),
+            ),
             SizedBox(
                 height: 30.h,
                 child: const VerticalDivider(
                   thickness: 1,
                 )),
-            buildBottomBarElements(
+            Expanded(
+              child: buildBottomBarElements(
                 title: "Formal Interview",
                 iconData: Icons.work,
                 onPressed: () {
                   Navigator.pushNamed(context, Routes.formalInterviewScreen);
-                }),
+                },
+              ),
+            ),
             SizedBox(
                 height: 30.h,
                 child: const VerticalDivider(
                   thickness: 1,
                 )),
-            buildBottomBarElements(
-              title: "Profile",
-              iconData: Icons.person,
-              onPressed: () {},
+            Expanded(
+              child: buildBottomBarElements(
+                title: "Profile",
+                iconData: Icons.person,
+                onPressed: () {},
+              ),
             ),
           ],
         ),
@@ -116,6 +120,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.black,
                   fontSize: 10.sp,
                   fontWeight: FontWeight.w700),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             )
           ],
         ));

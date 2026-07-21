@@ -4,7 +4,7 @@
 /// states. Each subclass of `FormalInterviewResponseStates` will inherit this
 /// common property.
 abstract class FormalInterviewResponseStates {
-  /// The response text generated or being generated from the Gemini API.
+  /// The response text generated or being generated from the AI API.
   final String response;
 
   /// Constructor to initialize the response state with a given text.
@@ -23,7 +23,7 @@ class InitialResponseState extends FormalInterviewResponseStates {
 /// Loading state indicating that a response is being fetched or streamed.
 ///
 /// This state is emitted when the response is still being generated and
-/// progressively received from the Gemini API.
+/// progressively received from the AI API.
 class LoadingResponseState extends FormalInterviewResponseStates {
   /// Constructor to initialize the loading state with the current partial response.
   ///
@@ -33,7 +33,7 @@ class LoadingResponseState extends FormalInterviewResponseStates {
 
 /// Loaded state indicating that the full response has been successfully received.
 ///
-/// This state is emitted once the Gemini API has finished streaming the response
+/// This state is emitted once the AI API has finished streaming the response
 /// and the entire response text is available.
 class LoadedResponseState extends FormalInterviewResponseStates {
   /// Constructor to initialize the loaded state with the complete response.
@@ -45,7 +45,7 @@ class LoadedResponseState extends FormalInterviewResponseStates {
 /// Error state indicating that an error occurred during the response generation process.
 ///
 /// This state is emitted if an exception is thrown or an error occurs while fetching
-/// the response from the Gemini API. It holds the current response (if any) along
+/// the response from the AI API. It holds the current response (if any) along
 /// with the error message.
 class ErrorResponseState extends FormalInterviewResponseStates {
   /// The error message describing what went wrong during the response generation process.
@@ -57,4 +57,3 @@ class ErrorResponseState extends FormalInterviewResponseStates {
   /// - [errorMessage]: The description of the error or exception encountered.
   ErrorResponseState(super.response, this.errorMessage);
 }
-

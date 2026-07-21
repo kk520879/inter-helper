@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// It holds a boolean state which indicates whether speech recognition is
 /// currently active or inactive, and allows for triggering the recognition state.
 class SpeechRecognitionCubit extends Cubit<bool> {
-  
   /// Constructor for initializing the speech recognition state.
   ///
   /// By default, the initial state is set to `false`, meaning that speech
@@ -24,4 +23,3 @@ class SpeechRecognitionCubit extends Cubit<bool> {
     emit(recognitionState); // Update the state with the new recognition state.
   }
 }
-

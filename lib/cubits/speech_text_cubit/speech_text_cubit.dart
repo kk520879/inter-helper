@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// It holds a `String` state, which represents the current recognized text, and
 /// allows for updating the text as speech is transcribed in real-time.
 class SpeechTextCubit extends Cubit<String> {
-  
   /// Constructor for initializing the speech recognition text.
   ///
   /// The initial state is set to a default string, indicating that the system

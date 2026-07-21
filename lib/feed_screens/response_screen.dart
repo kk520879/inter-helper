@@ -63,7 +63,7 @@ class _ResponseScreenState extends State<ResponseScreen> {
                 ],
               ),
               CircleAvatar(
-                backgroundColor: Colors.black.withOpacity(0.2),
+                backgroundColor: Colors.black.withValues(alpha: 0.2),
                 radius: 20.sp,
                 child: Icon(
                   Icons.check,
@@ -153,7 +153,8 @@ class _ResponseScreenState extends State<ResponseScreen> {
                   height: 10,
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       color: AppColors.ivory),
