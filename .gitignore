@@ -10,6 +10,9 @@
 .svn/
 migrate_working_dir/
 *.env
+aiping.md
+语音识别SDK与文字转语音接口整理.md
+.codex_*.png
 
 # IntelliJ related
 *.iml
