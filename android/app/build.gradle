@@ -5,6 +5,25 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.isFile()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+
+def localSecret = { String name, String defaultValue = "" ->
+    def envName = name.replace('.', '_').toUpperCase()
+    return localProperties.getProperty(name)
+            ?: project.findProperty(name)
+            ?: System.getenv(envName)
+            ?: defaultValue
+}
+
+def buildConfigString = { String value ->
+    def safeValue = value == null ? "" : value
+    return "\"" + safeValue.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+}
+
 android {
     namespace = "com.example.interview_aid"
     compileSdk = flutter.compileSdkVersion
@@ -24,10 +43,24 @@ android {
         applicationId = "com.example.interview_aid"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = Math.max(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        buildConfigField "String", "XFYUN_APP_ID", buildConfigString(localSecret("xfyun.appId"))
+        buildConfigField "String", "XFYUN_API_KEY", buildConfigString(localSecret("xfyun.apiKey"))
+        buildConfigField "String", "XFYUN_API_SECRET", buildConfigString(localSecret("xfyun.apiSecret"))
+        buildConfigField "String", "XFYUN_ASR_LANGUAGE", buildConfigString(localSecret("xfyun.asr.language", "zh_cn"))
+        buildConfigField "String", "XFYUN_ASR_DOMAIN", buildConfigString(localSecret("xfyun.asr.domain", "slm"))
+        buildConfigField "String", "XFYUN_ASR_ACCENT", buildConfigString(localSecret("xfyun.asr.accent", "mandarin"))
+        buildConfigField "String", "REMOTE_TTS_URL", buildConfigString(localSecret("tts.url", "http://45.40.228.76:8003/api/tts"))
+        buildConfigField "String", "REMOTE_TTS_LANGUAGE", buildConfigString(localSecret("tts.language", "zh-TW"))
+        buildConfigField "String", "REMOTE_TTS_VOICE", buildConfigString(localSecret("tts.voice", "zh-TW-HsiaoChenNeural"))
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -41,4 +74,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation files("libs/SparkChain.aar")
+    implementation files("libs/Codec.aar")
 }
