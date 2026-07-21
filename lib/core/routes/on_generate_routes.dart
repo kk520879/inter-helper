@@ -48,7 +48,7 @@ class GeneratedRoutes {
     return MaterialPageRoute(
       builder: (context) => const Scaffold(
         body: SafeArea(
-          child: Text("Error here!"),
+          child: Center(child: Text("页面不存在")),
         ),
       ),
     );

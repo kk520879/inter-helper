@@ -35,7 +35,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           onGenerateRoute: GeneratedRoutes.generateRoutes,
           debugShowCheckedModeBanner: false,
-          title: 'InterviewAid',
+          title: '面试助手',
           theme: ThemeData(
             useMaterial3: true,
           ),

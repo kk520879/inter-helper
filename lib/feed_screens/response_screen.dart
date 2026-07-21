@@ -186,7 +186,7 @@ class _ResponseScreenState extends State<ResponseScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "${widget.question}?",
+                      _formatQuestion(widget.question),
                       style: TextStyle(
                           color: Colors.grey.shade800,
                           fontSize: 16.sp,
@@ -272,5 +272,15 @@ class _ResponseScreenState extends State<ResponseScreen> {
             ),
           ),
         ));
+  }
+
+  String _formatQuestion(String question) {
+    final trimmed = question.trim();
+    if (trimmed.isEmpty) {
+      return "未识别到问题";
+    }
+
+    final hasEndingPunctuation = RegExp(r'[?？。！!；;]$').hasMatch(trimmed);
+    return hasEndingPunctuation ? trimmed : "$trimmed？";
   }
 }

@@ -31,6 +31,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
   late FormalInterviewResponseCubit _formalInterviewResponseCubit;
   final SpeechToText _speechToText = SpeechToText();
   StreamSubscription<NativeSpeechEvent>? _nativeSpeechSubscription;
+  InterviewProfile _sessionProfile = const InterviewProfile();
   bool _useNativeSpeech = false;
   bool _speechEnabled = false;
 
@@ -44,6 +45,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
     _formalInterviewResponseCubit.resetInitialResponse();
     context.read<TimerCubit>().startTimer();
 
+    _loadProfileForSession();
     _initSpeech();
   }
 
@@ -84,6 +86,14 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
     } else {
       _speechTextCubit.triggerText(changeInText: "当前设备暂时无法启动语音识别，请检查系统语音服务。");
     }
+  }
+
+  Future<void> _loadProfileForSession() async {
+    final profile = await InterviewProfileService.loadProfile();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _sessionProfile = profile);
   }
 
   Future<void> _startListening() async {
@@ -218,6 +228,9 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
             }
 
             final profile = await InterviewProfileService.loadProfile();
+            if (mounted) {
+              setState(() => _sessionProfile = profile);
+            }
             await _stopCurrentListening();
             if (!context.mounted) {
               return;
@@ -341,6 +354,22 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8.w,
+                runSpacing: 8.h,
+                children: [
+                  InterviewInfoChip(
+                    icon: Icons.timer_outlined,
+                    label: "时长 ${_sessionProfile.durationMinutes} 分钟",
+                  ),
+                  InterviewInfoChip(
+                    icon: Icons.tune,
+                    label: "难度 ${_sessionProfile.difficulty}",
+                  ),
+                ],
+              ),
+              SizedBox(height: 22.h),
               Center(
                 child: BlocBuilder<SpeechTextCubit, String>(
                     builder: (context, textState) {
@@ -358,6 +387,43 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class InterviewInfoChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const InterviewInfoChip({
+    super.key,
+    required this.icon,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14.sp, color: AppColors.darkGreen),
+          SizedBox(width: 5.w),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.grey.shade800,
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

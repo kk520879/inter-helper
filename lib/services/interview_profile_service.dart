@@ -62,7 +62,7 @@ class InterviewProfile {
       lines.add('个人背景：${selfIntro.trim()}');
     }
     lines.add('回答难度：$difficulty');
-    lines.add('单题回答时长：约 $durationMinutes 分钟内可讲完');
+    lines.add('本轮面试目标时长：$durationMinutes 分钟');
     if (resumeName.trim().isNotEmpty) {
       lines.add('已上传简历：${resumeName.trim()}');
     }

@@ -193,7 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               }
                             },
                             decoration: const InputDecoration(
-                              labelText: "单题时长",
+                              labelText: "面试时长",
                               prefixIcon: Icon(Icons.timer_outlined),
                             ),
                           ),
