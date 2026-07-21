@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
@@ -12,6 +13,7 @@ import 'package:interview_aid/cubits/formal_interview_response_cubit/formal_inte
 import 'package:interview_aid/cubits/speech_recognition_cubit/speech_recognition_cubit.dart';
 import 'package:interview_aid/cubits/speech_text_cubit/speech_text_cubit.dart';
 import 'package:interview_aid/cubits/timer_cubit/timer_cubit.dart';
+import 'package:interview_aid/services/native_speech_service.dart';
 
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -27,6 +29,8 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
   late SpeechTextCubit _speechTextCubit;
   late FormalInterviewResponseCubit _formalInterviewResponseCubit;
   final SpeechToText _speechToText = SpeechToText();
+  StreamSubscription<NativeSpeechEvent>? _nativeSpeechSubscription;
+  bool _useNativeSpeech = false;
   bool _speechEnabled = false;
 
   @override
@@ -44,39 +48,127 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
 
   @override
   void dispose() {
-    _speechToText.stop();
+    _nativeSpeechSubscription?.cancel();
+    if (_useNativeSpeech) {
+      NativeSpeechService.cancelListening();
+    } else {
+      _speechToText.stop();
+    }
     super.dispose();
   }
 
-  /// This has to happen only once per app
-  void _initSpeech() async {
+  Future<void> _initSpeech() async {
+    _speechTextCubit.triggerText(changeInText: initialQuestionText);
+    _useNativeSpeech = await NativeSpeechService.isSpeechAvailable();
+    if (!mounted) {
+      return;
+    }
+
+    if (_useNativeSpeech) {
+      _nativeSpeechSubscription =
+          NativeSpeechService.speechEvents.listen(_handleNativeSpeechEvent);
+      await _startListening();
+      return;
+    }
+
     _speechEnabled = await _speechToText.initialize();
+    if (!mounted) {
+      return;
+    }
     _speechRecognitionCubit.triggerSpeechRecognitionAs(
         recognitionState: _speechEnabled);
 
-    if (_speechRecognitionCubit.state) {
-      // Ensure speech recognition is available before starting
-      _startListening(); // Automatically start listening when the page is loaded
+    if (_speechEnabled) {
+      await _startListening();
+    } else {
+      _speechTextCubit.triggerText(changeInText: "当前设备暂时无法启动语音识别，请检查系统语音服务。");
     }
   }
 
-  /// Each time to start a speech recognition session
-  void _startListening() async {
+  Future<void> _startListening() async {
+    if (_useNativeSpeech) {
+      _speechRecognitionCubit.triggerSpeechRecognitionAs(
+          recognitionState: true);
+      _speechTextCubit.triggerText(changeInText: initialQuestionText);
+      await NativeSpeechService.startListening();
+      return;
+    }
+
+    await _startFallbackListening();
+  }
+
+  Future<void> _startFallbackListening() async {
     if (!_speechRecognitionCubit.state) {
       _speechRecognitionCubit.triggerSpeechRecognitionAs(
           recognitionState: true);
       _speechTextCubit.triggerText(changeInText: initialQuestionText);
     }
-    await _speechToText.listen(onResult: (result) {
-      log(result.recognizedWords);
-      _speechTextCubit.triggerText(changeInText: result.recognizedWords);
-      if (!_speechToText.isListening) {
-        log("Listening turned off!");
+    await _speechToText.listen(
+        onResult: (result) {
+          log(result.recognizedWords);
+          _speechTextCubit.triggerText(changeInText: result.recognizedWords);
+          if (!_speechToText.isListening) {
+            log("Listening turned off!");
+            _speechRecognitionCubit.triggerSpeechRecognitionAs(
+                recognitionState: false);
+          }
+        },
+        listenOptions: SpeechListenOptions(localeId: "zh_CN"));
+  }
+
+  Future<void> _stopCurrentListening({bool resetText = false}) async {
+    if (_useNativeSpeech) {
+      await NativeSpeechService.stopListening();
+    } else {
+      await _speechToText.stop();
+    }
+    _speechRecognitionCubit.triggerSpeechRecognitionAs(recognitionState: false);
+    if (resetText) {
+      _speechTextCubit.triggerText(changeInText: initialQuestionText);
+    }
+  }
+
+  void _handleNativeSpeechEvent(NativeSpeechEvent event) {
+    if (!mounted) {
+      return;
+    }
+
+    switch (event.type) {
+      case "ready":
+        _speechRecognitionCubit.triggerSpeechRecognitionAs(
+            recognitionState: true);
+        break;
+      case "partial":
+        if (event.text.isNotEmpty) {
+          _speechTextCubit.triggerText(changeInText: event.text);
+        }
+        break;
+      case "final":
+        if (event.text.isNotEmpty) {
+          _speechTextCubit.triggerText(changeInText: event.text);
+        }
+        break;
+      case "error":
         _speechRecognitionCubit.triggerSpeechRecognitionAs(
             recognitionState: false);
-      }
-    });
-    // setState(() {});
+        _speechTextCubit.triggerText(
+            changeInText:
+                event.message.isEmpty ? "语音识别出错，请再试一次。" : event.message);
+        break;
+      case "ended":
+        _speechRecognitionCubit.triggerSpeechRecognitionAs(
+            recognitionState: false);
+        break;
+    }
+  }
+
+  bool _isValidQuestion(String text) {
+    final question = text.trim();
+    return question.isNotEmpty &&
+        question != initialQuestionText &&
+        !question.startsWith("当前设备暂时无法启动语音识别") &&
+        !question.startsWith("语音识别出错") &&
+        !question.startsWith("请开启麦克风权限");
   }
 
   @override
@@ -92,12 +184,9 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
         floatingActionButton: CupertinoButton(
           onPressed: () async {
             if (_speechRecognitionCubit.state) {
-              await _speechToText.stop();
-              _speechRecognitionCubit.triggerSpeechRecognitionAs(
-                  recognitionState: false);
-              _speechTextCubit.triggerText(changeInText: initialQuestionText);
+              await _stopCurrentListening(resetText: true);
             } else {
-              _startListening();
+              await _startListening();
             }
           },
           child: BlocBuilder<SpeechRecognitionCubit, bool>(
@@ -119,17 +208,22 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
         bottomNavigationBar: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () async {
-            await _speechToText.stop();
+            final question = _speechTextCubit.state.trim();
+            if (!_isValidQuestion(question)) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("请先说出面试官的问题。")),
+              );
+              return;
+            }
+
+            await _stopCurrentListening();
             if (!context.mounted) {
               return;
             }
 
-            _speechRecognitionCubit.triggerSpeechRecognitionAs(
-                recognitionState: false);
-            _formalInterviewResponseCubit.fetchResponses(
-                question: _speechTextCubit.state);
+            _formalInterviewResponseCubit.fetchResponses(question: question);
             Navigator.pushReplacementNamed(context, Routes.responseScreen,
-                arguments: _speechTextCubit.state);
+                arguments: question);
           },
           child: Container(
             margin: const EdgeInsets.only(bottom: 20, left: 10, right: 10),
