@@ -30,7 +30,10 @@ class FormalInterviewResponseCubit
   ///   - `LoadingResponseState`: While the response is being fetched.
   ///   - `LoadedResponseState`: When the full response is fetched successfully.
   ///   - `ErrorResponseState`: In case of any error or exception.
-  Future<void> fetchResponses({required String question}) async {
+  Future<void> fetchResponses({
+    required String question,
+    String candidateProfile = '',
+  }) async {
     try {
       // Emit a loading state with the current response (if any).
       emit(LoadingResponseState(state.response));
@@ -38,7 +41,9 @@ class FormalInterviewResponseCubit
       // Get the response stream from the repository.
       final Stream<Map<String, dynamic>> responseStream =
           _formalInterviewResponseRepository.getQuestionResponse(
-              question: question);
+        question: question,
+        candidateProfile: candidateProfile,
+      );
 
       // Variable to accumulate the response parts as they are received.
       String accumulatedResponse = "";

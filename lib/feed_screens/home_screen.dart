@@ -13,12 +13,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.lightGreen,
@@ -34,7 +28,11 @@ class _HomeScreenState extends State<HomeScreen> {
               child: buildBottomBarElements(
                   title: "模拟面试",
                   iconData: Icons.speaker_notes,
-                  onPressed: () {}),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("模拟面试稍后开放。")),
+                    );
+                  }),
             ),
             SizedBox(
                 height: 30.h,
@@ -59,42 +57,71 @@ class _HomeScreenState extends State<HomeScreen> {
               child: buildBottomBarElements(
                 title: "个人资料",
                 iconData: Icons.person,
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.pushNamed(context, Routes.profileScreen);
+                },
               ),
             ),
           ],
         ),
       ),
       appBar: AppBar(
+          centerTitle: true,
+          toolbarHeight: 68.h,
           backgroundColor: AppColors.lightGreen,
-          title: Image.asset(
-            "assets/images/full_logo.png",
-            width: 120.w,
+          title: SizedBox(
+            height: 42.h,
+            width: 170.w,
+            child: Image.asset(
+              "assets/images/full_logo.png",
+              fit: BoxFit.contain,
+            ),
           )),
       body: SafeArea(
-          child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Center(
-            child: Image.asset(
-              "assets/images/logo_oG.png",
-              width: 150.w,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 16.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: SizedBox(
+                    width: 168.w,
+                    height: 168.w,
+                    child: Image.asset(
+                      "assets/images/logo_oG.png",
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                Text(
+                  "点击“正式面试”，开始语音问答练习",
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 20.h),
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamed(context, Routes.formalInterviewScreen);
+                  },
+                  icon: const Icon(Icons.mic),
+                  label: const Text("开始正式面试"),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.darkGreen,
+                    foregroundColor: Colors.white,
+                    minimumSize: Size.fromHeight(48.h),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
-          Text(
-            "点击“正式面试”，开始语音问答练习",
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
-            ),
-            textAlign: TextAlign.center,
-          )
-        ],
-      )),
+        ),
+      ),
     );
   }
 
@@ -106,25 +133,30 @@ class _HomeScreenState extends State<HomeScreen> {
     return CupertinoButton(
         padding: EdgeInsets.zero,
         onPressed: onPressed,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              iconData,
-              size: 25.sp,
-              color: Colors.black,
-            ),
-            Text(
-              title,
-              style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w700),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            )
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                iconData,
+                size: 22.sp,
+                color: Colors.black,
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                title,
+                style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              )
+            ],
+          ),
         ));
   }
 }

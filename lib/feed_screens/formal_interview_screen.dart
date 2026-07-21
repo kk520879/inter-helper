@@ -13,6 +13,7 @@ import 'package:interview_aid/cubits/formal_interview_response_cubit/formal_inte
 import 'package:interview_aid/cubits/speech_recognition_cubit/speech_recognition_cubit.dart';
 import 'package:interview_aid/cubits/speech_text_cubit/speech_text_cubit.dart';
 import 'package:interview_aid/cubits/timer_cubit/timer_cubit.dart';
+import 'package:interview_aid/services/interview_profile_service.dart';
 import 'package:interview_aid/services/native_speech_service.dart';
 
 import 'package:speech_to_text/speech_to_text.dart';
@@ -216,12 +217,16 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
               return;
             }
 
+            final profile = await InterviewProfileService.loadProfile();
             await _stopCurrentListening();
             if (!context.mounted) {
               return;
             }
 
-            _formalInterviewResponseCubit.fetchResponses(question: question);
+            _formalInterviewResponseCubit.fetchResponses(
+              question: question,
+              candidateProfile: profile.toPromptContext(),
+            );
             Navigator.pushReplacementNamed(context, Routes.responseScreen,
                 arguments: question);
           },

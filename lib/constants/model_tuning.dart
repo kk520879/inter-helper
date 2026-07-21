@@ -11,6 +11,22 @@ const String interviewSystemPrompt = '''
 5. 如果问题不完整，先给一个通用但可直接说出口的回答，不要抱怨输入质量。
 ''';
 
-String interviewTuning({required String interviewQuestion}) {
-  return '面试官的问题是：$interviewQuestion\n\n请给出候选人可以直接说出口的中文回答。';
+String interviewTuning({
+  required String interviewQuestion,
+  String candidateProfile = '',
+}) {
+  final profile = candidateProfile.trim();
+  final buffer = StringBuffer()
+    ..writeln('面试官的问题是：$interviewQuestion')
+    ..writeln();
+
+  if (profile.isNotEmpty) {
+    buffer
+      ..writeln('候选人资料：')
+      ..writeln(profile)
+      ..writeln();
+  }
+
+  buffer.write('请给出候选人可以直接说出口的中文回答。');
+  return buffer.toString();
 }

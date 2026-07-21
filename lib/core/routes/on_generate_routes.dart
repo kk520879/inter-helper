@@ -8,6 +8,7 @@ import 'package:interview_aid/cubits/speech_text_cubit/speech_text_cubit.dart';
 import 'package:interview_aid/feed_screens/formal_interview_screen.dart';
 import 'package:interview_aid/feed_screens/home_screen.dart';
 
+import 'package:interview_aid/feed_screens/profile_screen.dart';
 import 'package:interview_aid/feed_screens/response_screen.dart';
 
 class GeneratedRoutes {
@@ -31,6 +32,11 @@ class GeneratedRoutes {
             builder: (context) => ResponseScreen(
                   question: routeSettings.arguments as String,
                 ),
+            settings: routeSettings);
+
+      case Routes.profileScreen:
+        return MaterialPageRoute(
+            builder: (context) => const ProfileScreen(),
             settings: routeSettings);
 
       default:

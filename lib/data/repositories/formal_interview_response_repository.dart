@@ -8,6 +8,7 @@ import 'package:interview_aid/constants/model_tuning.dart';
 class FormalInterviewResponseRepository {
   Stream<Map<String, dynamic>> getQuestionResponse({
     required String question,
+    String candidateProfile = '',
   }) async* {
     final trimmedQuestion = question.trim();
     if (trimmedQuestion.isEmpty || trimmedQuestion == initialQuestionText) {
@@ -31,7 +32,10 @@ class FormalInterviewResponseRepository {
             },
             {
               'role': 'user',
-              'content': interviewTuning(interviewQuestion: trimmedQuestion),
+              'content': interviewTuning(
+                interviewQuestion: trimmedQuestion,
+                candidateProfile: candidateProfile,
+              ),
             },
           ],
           'temperature': 0.55,
