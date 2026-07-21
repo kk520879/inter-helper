@@ -13,10 +13,11 @@ if (localPropertiesFile.isFile()) {
 
 def localSecret = { String name, String defaultValue = "" ->
     def envName = name.replace('.', '_').toUpperCase()
-    return localProperties.getProperty(name)
+    def value = localProperties.getProperty(name)
             ?: project.findProperty(name)
             ?: System.getenv(envName)
             ?: defaultValue
+    return value.toString().trim().replaceAll(/^`|`$/, "").replaceAll(/^"|"$/, "")
 }
 
 def buildConfigString = { String value ->
