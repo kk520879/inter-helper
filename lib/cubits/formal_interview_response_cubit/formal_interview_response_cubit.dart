@@ -67,6 +67,6 @@ class FormalInterviewResponseCubit
   /// Reset the state to an initial loading state, indicating preparation
   /// for generating a new interview response.
   void resetInitialResponse() {
-    emit(LoadingResponseState("Preparing tuned response for you..."));
+    emit(LoadingResponseState("正在整理回答..."));
   }
 }

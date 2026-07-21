@@ -7,7 +7,7 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text("Try the 'Formal Interview' Option!"), findsOneWidget);
-    expect(find.text('Formal Interview'), findsOneWidget);
+    expect(find.text('点击“正式面试”，开始语音问答练习'), findsOneWidget);
+    expect(find.text('正式面试'), findsOneWidget);
   });
 }

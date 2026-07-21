@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:interview_aid/constants/model_tuning.dart';
 
 /// This Cubit class manages the state of the transcribed text from speech recognition.
 ///
@@ -9,7 +10,7 @@ class SpeechTextCubit extends Cubit<String> {
   ///
   /// The initial state is set to a default string, indicating that the system
   /// is currently recognizing the interviewer's question.
-  SpeechTextCubit() : super("Recognizing the Interviewer's Question...");
+  SpeechTextCubit() : super(initialQuestionText);
 
   /// Method to trigger a change in the recognized text.
   ///

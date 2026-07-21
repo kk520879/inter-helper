@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:interview_aid/constants/model_tuning.dart';
 import 'package:interview_aid/core/routes/named_routes.dart';
 import 'package:interview_aid/core/theme/colors.dart';
 import 'package:interview_aid/cubits/formal_interview_response_cubit/formal_interview_response_cubit.dart';
@@ -64,8 +65,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
     if (!_speechRecognitionCubit.state) {
       _speechRecognitionCubit.triggerSpeechRecognitionAs(
           recognitionState: true);
-      _speechTextCubit.triggerText(
-          changeInText: "Recognizing the Interviewer's Question...");
+      _speechTextCubit.triggerText(changeInText: initialQuestionText);
     }
     await _speechToText.listen(onResult: (result) {
       log(result.recognizedWords);
@@ -95,8 +95,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
               await _speechToText.stop();
               _speechRecognitionCubit.triggerSpeechRecognitionAs(
                   recognitionState: false);
-              _speechTextCubit.triggerText(
-                  changeInText: "Recognizing the Interviewer's Question...");
+              _speechTextCubit.triggerText(changeInText: initialQuestionText);
             } else {
               _startListening();
             }
@@ -146,7 +145,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Recognition Complete",
+                      "识别完成",
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 16.sp,
@@ -155,7 +154,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
                       textAlign: TextAlign.center,
                     ),
                     Text(
-                      "Start Answering",
+                      "开始生成回答",
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 12.sp,
@@ -204,7 +203,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
             if (state) {
               return RecordingStatus(
                 iconColor: AppColors.yellow,
-                title: "Recognizing...",
+                title: "正在识别...",
               );
             }
             return Image.asset(
@@ -247,9 +246,7 @@ class _FormalInterviewScreenState extends State<FormalInterviewScreen> {
                 child: BlocBuilder<SpeechTextCubit, String>(
                     builder: (context, textState) {
                   return Text(
-                    textState.isEmpty
-                        ? "Sorry didn't catch that.\nPlease try again!"
-                        : textState,
+                    textState.isEmpty ? "没有听清楚，请再试一次。" : textState,
                     style: TextStyle(
                         color: Colors.grey.shade800,
                         fontSize: 16.sp,

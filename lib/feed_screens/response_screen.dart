@@ -23,58 +23,63 @@ class _ResponseScreenState extends State<ResponseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.lightGreen,
-      bottomNavigationBar: CupertinoButton(
-        padding: EdgeInsets.zero,
-        onPressed: () async {
-          context.read<TimerCubit>().restartTimer();
-          Navigator.pushReplacementNamed(context, Routes.formalInterviewScreen);
-        },
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 20, left: 10, right: 10),
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: AppColors.darkGreen),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Answer Complete",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        fontFamily: "robo"),
-                    textAlign: TextAlign.center,
-                  ),
-                  Text(
-                    "Identify the next question",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: "robo"),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-              CircleAvatar(
-                backgroundColor: Colors.black.withValues(alpha: 0.2),
-                radius: 20.sp,
-                child: Icon(
-                  Icons.check,
-                  size: 23.sp,
-                  color: AppColors.white,
+      bottomNavigationBar: BlocBuilder<FormalInterviewResponseCubit,
+          FormalInterviewResponseStates>(builder: (context, state) {
+        final isComplete = state is LoadedResponseState;
+        return CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () async {
+            context.read<TimerCubit>().restartTimer();
+            Navigator.pushReplacementNamed(
+                context, Routes.formalInterviewScreen);
+          },
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 20, left: 10, right: 10),
+            padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: isComplete ? AppColors.darkGreen : AppColors.yellow),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isComplete ? "回答完成" : "正在生成回答",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: "robo"),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      isComplete ? "继续识别下一题" : "请稍候，不要切换页面",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: "robo"),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-              )
-            ],
+                CircleAvatar(
+                  backgroundColor: Colors.black.withValues(alpha: 0.2),
+                  radius: 20.sp,
+                  child: Icon(
+                    isComplete ? Icons.check : Icons.hourglass_bottom,
+                    size: 23.sp,
+                    color: AppColors.white,
+                  ),
+                )
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      }),
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: AppColors.lightGreen,
@@ -107,7 +112,7 @@ class _ResponseScreenState extends State<ResponseScreen> {
           }
 
           return RecordingStatus(
-              iconColor: AppColors.darkGreen, title: "Answering...");
+              iconColor: AppColors.darkGreen, title: "正在回答...");
         }),
         actions: [
           Padding(

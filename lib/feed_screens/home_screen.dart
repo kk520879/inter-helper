@@ -32,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: buildBottomBarElements(
-                  title: "Mock Interview",
+                  title: "模拟面试",
                   iconData: Icons.speaker_notes,
                   onPressed: () {}),
             ),
@@ -43,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 )),
             Expanded(
               child: buildBottomBarElements(
-                title: "Formal Interview",
+                title: "正式面试",
                 iconData: Icons.work,
                 onPressed: () {
                   Navigator.pushNamed(context, Routes.formalInterviewScreen);
@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 )),
             Expanded(
               child: buildBottomBarElements(
-                title: "Profile",
+                title: "个人资料",
                 iconData: Icons.person,
                 onPressed: () {},
               ),
@@ -85,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 10,
           ),
           Text(
-            "Try the 'Formal Interview' Option!",
+            "点击“正式面试”，开始语音问答练习",
             style: TextStyle(
               color: Colors.black,
               fontSize: 16.sp,
